@@ -1,15 +1,16 @@
 const express = require('express');
+const { getDbStatus } = require('../config/db');
 
 const router = express.Router();
 
-// GET /api/health — minimal public health check
-router.get('/', (req, res) => {
+router.get('/', (_req, res) => {
+  const dbStatus = getDbStatus();
   res.status(200).json({
     success: true,
     message: 'SCMS API is running',
     data: {
       status: 'ok',
-      database: 'not_configured_week1',
+      database: dbStatus,
       timestamp: new Date().toISOString(),
     },
   });

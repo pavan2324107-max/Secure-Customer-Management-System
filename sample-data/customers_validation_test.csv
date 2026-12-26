@@ -1,0 +1,6 @@
+fullName,email,phone,company,city,address,status
+Lakshmi Narayanan,lakshmi.n@kaveri.in,+919840200301,Kaveri Systems,Chennai,"Adyar Main Rd",active
+Aarav Mehta Duplicate,aarav.mehta@novatech.in,+919848011299,NovaTech Solutions,Hyderabad,"Madhapur",active
+Invalid Email User,not-an-email,+919845200303,Test Co,Bengaluru,"MG Road",active
+Missing Phone User,nophone@example.in,,Demo Corp,Pune,"Kothrud",active
+Missing City User,nocity@example.in,+919820200305,Alpha Ltd,,"Powai",inactive

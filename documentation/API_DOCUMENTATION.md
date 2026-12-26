@@ -44,15 +44,18 @@ All error responses follow:
 | Group | Method | URL | Auth | Allowed Roles |
 | :--- | :--- | :--- | :---: | :--- |
 | Health | `GET` | `/api/health` | No | Public |
-| Auth | `POST` | `/api/auth/register` | No | Public (always assigns `staff`) |
-| Auth | `POST` | `/api/auth/login` | No | Public (rate-limited) |
+| Auth | `POST` | `/api/auth/register` | No | Public (always assigns `staff`, `approvalStatus: 'pending'`, no token issued until Admin approves) |
+| Auth | `POST` | `/api/auth/login` | No | Public (rate-limited; blocks `pending`/`rejected`/`inactive`) |
+| Auth | `POST` | `/api/auth/forgot-password` | No | Public (rate-limited; sends 15-min SHA-256 hashed reset link via Nodemailer) |
+| Auth | `POST` | `/api/auth/reset-password` | No | Public (rate-limited; resets password using valid reset token) |
 | Auth | `POST` | `/api/auth/logout` | Yes | Any authenticated |
 | Auth | `GET` | `/api/auth/me` | Yes | Any authenticated |
 | Auth | `PATCH` | `/api/auth/me` | Yes | Any authenticated |
 | Auth | `PATCH` | `/api/auth/change-password` | Yes | Any authenticated |
-| Users | `GET` | `/api/users` | Yes | `admin` (all), `manager` (assigned staff only) |
+| Users | `GET` | `/api/users` | Yes | `admin` (all; supports `?approvalStatus=pending|approved|rejected`), `manager` (assigned staff only) |
 | Users | `PATCH` | `/api/users/:id/role` | Yes | `admin` |
-| Users | `PATCH` | `/api/users/:id/status` | Yes | `admin` |
+| Users | `PATCH` | `/api/users/:id/status` | Yes | `admin` (approve/reject/activate/deactivate) |
+| Users | `PATCH` | `/api/users/:id/reset-password` | Yes | `admin` (sets temporary strong password, flags `mustChangePassword`) |
 | Customers | `GET` | `/api/customers` | Yes | `admin` (all), `manager` (team/all view*), `staff` (assigned/created) |
 | Customers | `POST` | `/api/customers` | Yes | `admin`, `manager`, `staff` |
 | Customers | `GET` | `/api/customers/export` | Yes | `admin`, `manager` |

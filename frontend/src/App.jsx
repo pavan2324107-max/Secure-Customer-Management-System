@@ -1,100 +1,83 @@
-import { useEffect, useState } from 'react';
-import api from './services/api';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import AuthLayout from './layouts/AuthLayout';
+import DashboardLayout from './layouts/DashboardLayout';
+import { ProtectedRoute, RoleRoute } from './components/RouteGuards';
+import { LoadingSpinner } from './components/UiPrimitives';
 
-const TEAM_MEMBERS = [
-  { name: 'Pavan', role: 'Lead, Architect & Integration', branch: 'main / develop' },
-  { name: 'Karthik', role: 'Backend Developer', branch: 'feature/customer-apis' },
-  { name: 'Giri Babu', role: 'Database Developer', branch: 'feature/database' },
-  { name: 'Mahanth', role: 'Auth & Security Developer', branch: 'feature/auth-security' },
-  { name: 'Rithesh', role: 'Frontend, Features & Testing', branch: 'feature/react-frontend' },
-];
+// Route-level code splitting keeps the initial login bundle lightweight
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const CustomerListPage = lazy(() => import('./pages/CustomerListPage'));
+const CustomerFormPage = lazy(() => import('./pages/CustomerFormPage'));
+const CustomerDetailPage = lazy(() => import('./pages/CustomerDetailPage'));
+const FollowUpsPage = lazy(() => import('./pages/FollowUpsPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const StaffPerformancePage = lazy(() => import('./pages/StaffPerformancePage'));
+const UserManagementPage = lazy(() => import('./pages/UserManagementPage'));
+const ActivityLogsPage = lazy(() => import('./pages/ActivityLogsPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+function PageFallback() {
+  return (
+    <div style={{ padding: '2rem', maxWidth: 960, margin: '0 auto' }}>
+      <LoadingSpinner label="Loading page..." />
+    </div>
+  );
+}
 
 export default function App() {
-  const [health, setHealth] = useState({ status: 'checking', message: 'Contacting API...' });
-
-  async function checkHealth() {
-    setHealth({ status: 'checking', message: 'Contacting API...' });
-    try {
-      const response = await api.get('/health');
-      setHealth({
-        status: 'ok',
-        message: response.data?.message || 'SCMS API is running',
-        database: response.data?.data?.database,
-        timestamp: response.data?.data?.timestamp,
-      });
-    } catch (error) {
-      setHealth({
-        status: 'error',
-        message: error.response?.data?.error?.message || 'Backend not reachable on localhost:5000',
-      });
-    }
-  }
-
-  useEffect(() => {
-    checkHealth();
-  }, []);
-
-  const badgeClass =
-    health.status === 'ok'
-      ? 'badge badge-success'
-      : health.status === 'error'
-        ? 'badge badge-danger'
-        : 'badge badge-warning';
-
   return (
-    <main className="page-shell">
-      <section className="header-card">
-        <h1>Secure Customer Management System</h1>
-        <p>Week 1 Starter Environment — React + Vite &amp; Express.js Ready for Team Development</p>
-      </section>
+    <BrowserRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              {/* Public Auth Routes */}
+              <Route element={<AuthLayout />}>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+              </Route>
 
-      <section className="card-grid">
-        <div className="card">
-          <h2>Backend API Status</h2>
-          <span className={badgeClass}>
-            {health.status === 'ok' ? 'Connected' : health.status === 'error' ? 'Offline' : 'Checking'}
-          </span>
-          <p className="muted">{health.message}</p>
-          {health.database && <p className="muted">Database mode: {health.database}</p>}
-          <button type="button" className="btn" onClick={checkHealth}>
-            Recheck /api/health
-          </button>
-        </div>
+              {/* Protected CRM Routes */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<DashboardLayout />}>
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/customers" element={<CustomerListPage />} />
+                  <Route path="/customers/new" element={<CustomerFormPage />} />
+                  <Route path="/customers/:id/edit" element={<CustomerFormPage />} />
+                  <Route path="/customers/:id" element={<CustomerDetailPage />} />
+                  <Route path="/follow-ups" element={<FollowUpsPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
 
-        <div className="card">
-          <h2>Next Milestone (Week 2)</h2>
-          <p className="muted">
-            Giri Babu configures MongoDB Atlas, Mongoose models, and the standalone SQLite Module 2
-            exercise while Karthik builds Customer CRUD, search, filter, and pagination APIs.
-          </p>
-        </div>
-      </section>
+                  {/* Manager + Admin */}
+                  <Route element={<RoleRoute allowedRoles={['admin', 'manager']} />}>
+                    <Route path="/staff-performance" element={<StaffPerformancePage />} />
+                    <Route path="/reports" element={<ReportsPage />} />
+                  </Route>
 
-      <section className="card">
-        <h2>Team Ownership &amp; Branches</h2>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Member</th>
-                <th>Role</th>
-                <th>Branch</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TEAM_MEMBERS.map((member) => (
-                <tr key={member.name}>
-                  <td>{member.name}</td>
-                  <td>{member.role}</td>
-                  <td>
-                    <code>{member.branch}</code>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+                  {/* Admin Only */}
+                  <Route element={<RoleRoute allowedRoles={['admin']} />}>
+                    <Route path="/users" element={<UserManagementPage />} />
+                    <Route path="/activity-logs" element={<ActivityLogsPage />} />
+                  </Route>
+                </Route>
+              </Route>
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </AuthProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }

@@ -266,7 +266,7 @@ erDiagram
 
 > **Important Compliance Rule:** SQLite is implemented as a **standalone relational database exercise** inside `database/sqlite/` and does **NOT** duplicate live MongoDB customer records.  
 > **Chosen Domain:** **Internal Organization Departments, Employees & Projects** (visually inspectable in **DB Browser for SQLite**).  
-> **Recommended Node.js Driver:** `sqlite3` (pure callback/Promise-wrapped classic BDF driver) or `better-sqlite3` — we select **`sqlite3`** for easier cross-platform Windows installation without native C++ build tool headaches if prebuilds are checked, and wrap it cleanly in Promises inside `sqliteDb.js` (`PRAGMA foreign_keys = ON;`).
+> **Recommended Node.js Driver:** Uses Node.js built-in **`node:sqlite` (`DatabaseSync`)** on Node 26 LTS/Current (avoiding native C++ build tool failures on Windows while generating a standard SQLite 3 `.db` file that opens cleanly in **DB Browser for SQLite**), with `PRAGMA foreign_keys = ON;`.
 
 ### 3.1 Relational ER Diagram (SQLite)
 

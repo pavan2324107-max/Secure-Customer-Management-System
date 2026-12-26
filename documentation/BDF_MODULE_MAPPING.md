@@ -34,7 +34,7 @@
 - **Viva Demo:** Hit `GET /api/health` and invalid route `GET /api/unknown` in Postman to show clean `200` and `404`.
 
 ### Module 2 — SQLite & Relational Database Operations
-- **SQLite installation & integration:** `sqlite3` package in `database/sqlite/sqliteDb.js` with `PRAGMA foreign_keys = ON`.
+- **SQLite installation & integration:** Uses Node.js built-in **`node:sqlite` (`DatabaseSync`)** on Node 26 in `database/sqlite/sqliteDb.js` with `PRAGMA foreign_keys = ON` (avoids native C++ build tool failures on Windows while generating standard SQLite 3 `.db` files compatible with DB Browser for SQLite).
 - **Tables, schemas, PK & constraints:** `departments`, `employees`, `projects`, `employee_projects` with `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `NOT NULL`, `CHECK`, `DEFAULT`.
 - **SQL CRUD operations:** Full `INSERT`, `SELECT`, `UPDATE`, `DELETE` demonstrated in `sqliteDemo.js`.
 - **Parameterized queries:** 100% `?` bound parameters preventing SQL injection.

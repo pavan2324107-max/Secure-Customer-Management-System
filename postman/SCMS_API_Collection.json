@@ -1,23 +1,221 @@
 {
   "info": {
     "name": "SCMS API Collection",
-    "description": "Starter Postman collection for Secure Customer Management System (Week 1 baseline).",
+    "description": "Complete REST API collection for Secure Customer Management System (SCMS) covering all implemented endpoints.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "01 - Health",
       "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }
+      ]
+    },
+    {
+      "name": "02 - Auth & Password Reset",
+      "item": [
         {
-          "name": "Health Check",
+          "name": "Register (staff locked, pending approval)",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["health"]
-            }
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ananya Rao\",\n  \"email\": \"ananya@example.com\",\n  \"password\": \"StrongPass@123\",\n  \"phone\": \"+919876543210\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (saves token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@scms.local\",\n  \"password\": \"REPLACE_WITH_LOCAL_PASSWORD\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        { "name": "Get Current User", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+919876543210\"\n}" },
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{staffToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"OldPass@123\",\n  \"newPassword\": \"NewPass@456\"\n}" },
+            "url": "{{baseUrl}}/auth/change-password"
+          }
+        },
+        {
+          "name": "Forgot Password (email link)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\"\n}" },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password (with token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"PASTE_TOKEN_FROM_EMAIL\",\n  \"newPassword\": \"NewStrongPass@123\"\n}" },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        },
+        { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "03 - Users, Roles & Approvals",
+      "item": [
+        { "name": "List Users (Admin/Manager)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/users?page=1&limit=20" } },
+        { "name": "List Pending Approvals (Admin)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/users?approvalStatus=pending" } },
+        {
+          "name": "Update Role / Assign Manager (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"staff\",\n  \"managerId\": null\n}" },
+            "url": "{{baseUrl}}/users/{{userId}}/role"
+          }
+        },
+        {
+          "name": "Approve / Reject / Deactivate User (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": true,\n  \"approvalStatus\": \"approved\"\n}" },
+            "url": "{{baseUrl}}/users/{{userId}}/status"
+          }
+        },
+        {
+          "name": "Admin Reset User Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"newPassword\": \"TempPass@2026!\"\n}" },
+            "url": "{{baseUrl}}/users/{{userId}}/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Customers CRUD & Search",
+      "item": [
+        { "name": "List / Search / Filter / Sort", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers?search=&status=active&sortBy=createdAt&order=desc&page=1&limit=10" } },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Rahul Sharma\",\n  \"email\": \"rahul@acme.in\",\n  \"phone\": \"+919812345678\",\n  \"company\": \"Acme Pvt Ltd\",\n  \"city\": \"Bengaluru\",\n  \"address\": \"MG Road\",\n  \"status\": \"active\"\n}" },
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        { "name": "Get Customer By ID", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers/{{customerId}}" } },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"city\": \"Hyderabad\",\n  \"status\": \"active\"\n}" },
+            "url": "{{baseUrl}}/customers/{{customerId}}"
+          }
+        },
+        { "name": "Archive Customer (Soft Delete)", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers/{{customerId}}" } }
+      ]
+    },
+    {
+      "name": "05 - CSV Streams & Profile Photos",
+      "item": [
+        {
+          "name": "Import Customers CSV (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "" }, { "key": "assignedTo", "value": "", "type": "text" }] },
+            "url": "{{baseUrl}}/customers/import"
+          }
+        },
+        { "name": "Export Customers CSV", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers/export" } },
+        { "name": "List CSV Import Logs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers/import-logs" } },
+        {
+          "name": "Upload Customer Photo (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "photo", "type": "file", "src": "" }] },
+            "url": "{{baseUrl}}/customers/{{customerId}}/photo"
+          }
+        },
+        { "name": "Get Customer Photo (auth stream)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers/{{customerId}}/photo" } }
+      ]
+    },
+    {
+      "name": "06 - Notes & Follow-ups",
+      "item": [
+        {
+          "name": "Add Customer Note",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Client asked for updated pricing quote.\"\n}" },
+            "url": "{{baseUrl}}/customers/{{customerId}}/notes"
+          }
+        },
+        { "name": "List Customer Notes", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/customers/{{customerId}}/notes" } },
+        {
+          "name": "Schedule Follow-up",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Follow-up call\",\n  \"scheduledAt\": \"2026-12-30T10:30:00.000Z\",\n  \"priority\": \"high\"\n}" },
+            "url": "{{baseUrl}}/customers/{{customerId}}/follow-ups"
+          }
+        },
+        { "name": "List Follow-ups", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/follow-ups?status=pending" } },
+        {
+          "name": "Update Follow-up Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"completed\"\n}" },
+            "url": "{{baseUrl}}/follow-ups/{{followUpId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Reports, Staff Performance & Admin",
+      "item": [
+        { "name": "Report Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/reports/summary" } },
+        { "name": "Report Customers Analytics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/reports/customers?months=6" } },
+        { "name": "Staff Performance Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/reports/staff-performance" } },
+        { "name": "Activity Logs (Admin)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/activity-logs" } },
+        { "name": "Get Settings (Admin)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/settings" } },
+        { "name": "Test SMTP Email (Admin)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/notifications/test" } }
+      ]
+    },
+    {
+      "name": "08 - Negative & Security Checks",
+      "item": [
+        { "name": "Unauthenticated Access (expect 401)", "request": { "method": "GET", "url": "{{baseUrl}}/customers" } },
+        { "name": "Staff Calls Activity Logs (expect 403)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{staffToken}}" }], "url": "{{baseUrl}}/activity-logs" } },
+        { "name": "Staff Calls CSV Export (expect 403)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{staffToken}}" }], "url": "{{baseUrl}}/customers/export" } },
+        {
+          "name": "NoSQL Injection Login (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": { \"$ne\": \"\" },\n  \"password\": { \"$ne\": \"\" }\n}" },
+            "url": "{{baseUrl}}/auth/login"
           }
         }
       ]

@@ -54,10 +54,10 @@ Committed files (no real secrets/passwords):
 | TC-AUTH-07 | Negative | Non-existent email | Unknown email + password | `401 INVALID_CREDENTIALS` (same generic message) | PENDING |
 | TC-AUTH-08 | Security | Login rate limiting | Exceed threshold (e.g., 11 rapid attempts) | `429 RATE_LIMITED` | PENDING |
 | TC-AUTH-09 | Positive | Current user profile | `GET /api/auth/me` with valid JWT | `200`, returns user without `passwordHash` | PENDING |
-| TC-AUTH-10 | Security | Missing JWT | `GET /api/auth/me` without header/cookie | `401 UNAUTHORIZED` | PENDING |
+| TC-AUTH-10 | Security | Missing JWT | `GET /api/auth/me` without header/cookie | `401 UNAUTHORIZED` | PASS |
 | TC-AUTH-11 | Security | Expired / tampered JWT | Modify JWT signature or use expired token | `401 UNAUTHORIZED` / `TOKEN_EXPIRED` | PENDING |
 | TC-AUTH-12 | Security | Deactivated user token | Admin sets `isActive: false`, user calls `/me` | `401`/`403` blocked immediately | PENDING |
-| TC-AUTH-13 | Security | NoSQL injection login payload | `{"email":{"$ne":""},"password":{"$ne":""}}` | `400 VALIDATION_ERROR` (never logs in) | PENDING |
+| TC-AUTH-13 | Security | NoSQL injection login payload | `{"email":{"$ne":""},"password":{"$ne":""}}` | `400 VALIDATION_ERROR` (never logs in) | PASS |
 | TC-AUTH-14 | Positive | Logout | `POST /api/auth/logout` | `200`, cookie cleared, `AUTH_LOGOUT` logged | PENDING |
 
 ### 3.2 Role-Based Access Control (RBAC) & Authorization Tests
@@ -83,7 +83,7 @@ Committed files (no real secrets/passwords):
 | TC-CUST-04 | Positive | Update customer | `PUT /api/customers/:id` valid fields | `200`, updated fields & `updatedAt`, audit log | PENDING |
 | TC-CUST-05 | Positive | Soft archive customer | `DELETE /api/customers/:id` as `admin`/`manager` | `200`, `status: "archived"`, excluded from default list | PENDING |
 | TC-CUST-06 | Positive | Case-insensitive search | `?search=rahul` / `?search=RAHUL` / phone / email | Matches regardless of letter case | PENDING |
-| TC-CUST-07 | Security | Special regex chars in search | `?search=.*(a+)+$` | Escaped safely, `200`, no crash/slowdown | PENDING |
+| TC-CUST-07 | Security | Special regex chars in search | `?search=.*(a+)+$` | Escaped safely, `200`, no crash/slowdown | PASS |
 | TC-CUST-08 | Positive | Filter + sort + paginate | `?status=active&city=Hyderabad&sortBy=fullName&order=asc&page=1&limit=5` | Accurate subset + valid `pagination` metadata | PENDING |
 
 ### 3.4 Notes & Follow-ups Tests
@@ -102,11 +102,11 @@ Committed files (no real secrets/passwords):
 | TC-CSV-02 | Negative | Import CSV with duplicates & bad rows | Mix valid, duplicate email, invalid email rows | Valid inserted, duplicates skipped, row errors returned | PENDING |
 | TC-CSV-03 | Negative | Upload non-CSV file | Upload `.pdf` or `.exe` to import endpoint | `400 INVALID_FILE` | PENDING |
 | TC-CSV-04 | Positive | Streamed CSV export | `GET /api/customers/export?city=Hyderabad` | `200`, `text/csv`, downloads matching records | PENDING |
-| TC-CSV-05 | Security | CSV formula injection export | Customer name `=1+1` exported | Escaped as `'=1+1` in CSV output | PENDING |
+| TC-CSV-05 | Security | CSV formula injection export | Customer name `=1+1` exported | Escaped as `'=1+1` in CSV output | PASS |
 | TC-IMG-01 | Positive | Upload valid PNG/JPEG (<= 2 MB) | `POST /api/customers/:id/photo` | `200`, UUID filename saved, metadata in MongoDB | PENDING |
-| TC-IMG-02 | Security | Disguised executable as `.png` | Rename `.txt`/script to `.png` and upload | `400 INVALID_FILE` (magic-byte check fails) | PENDING |
+| TC-IMG-02 | Security | Disguised executable as `.png` | Rename `.txt`/script to `.png` and upload | `400 INVALID_FILE` (magic-byte check fails) | PASS |
 | TC-IMG-03 | Negative | Oversized image (> 2 MB) | Upload 3 MB image | `413 FILE_TOO_LARGE` | PENDING |
-| TC-IMG-04 | Security | Unauthenticated photo download | `GET /api/customers/:id/photo` without token | `401 UNAUTHORIZED` | PENDING |
+| TC-IMG-04 | Security | Unauthenticated photo download | `GET /api/customers/:id/photo` without token | `401 UNAUTHORIZED` | PASS |
 
 ### 3.6 Reports, Email, Database & Error Handling Tests
 | ID | Category | Test Scenario | Input / Action | Expected Result | Status |
@@ -114,8 +114,8 @@ Committed files (no real secrets/passwords):
 | TC-RPT-01 | Positive | Summary & customer analytics | `GET /api/reports/summary`, `/reports/customers` | Accurate counts matching DB records | PENDING |
 | TC-MAIL-01 | Positive | Welcome / reminder email (configured SMTP) | Register / trigger reminder | `emailSent: true` | PENDING |
 | TC-MAIL-02 | Resilience | SMTP failure / invalid credentials | Break SMTP env & register/trigger reminder | Core action still succeeds (`201`/`200`), `emailSent: false` | PENDING |
-| TC-DB-01 | Positive | SQLite Module 2 demo script | Run `node database/sqlite/sqliteDemo.js` | Tables created, CRUD + JOINs pass, constraint tests caught | PENDING |
-| TC-ERR-01 | Negative | Unknown API route | `GET /api/nonexistent` | `404` standard JSON envelope | PENDING |
+| TC-DB-01 | Positive | SQLite Module 2 demo script | Run `node database/sqlite/sqliteDemo.js` | Tables created, CRUD + JOINs pass, constraint tests caught | PASS |
+| TC-ERR-01 | Negative | Unknown API route | `GET /api/nonexistent` | `404` standard JSON envelope | PASS |
 | TC-ERR-02 | Security | Production error leakage | Trigger error with `NODE_ENV=production` | No stack trace or internal secrets returned | PENDING |
 
 ---

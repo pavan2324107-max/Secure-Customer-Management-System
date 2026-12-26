@@ -1,25 +1,43 @@
 const http = require('http');
 const app = require('./src/app');
 const env = require('./src/config/env');
+const { connectDB, disconnectDB } = require('./src/config/db');
 
 const server = http.createServer(app);
 
-server.listen(env.port, () => {
-  console.log(`SCMS Backend running at http://localhost:${env.port} (${env.nodeEnv})`);
-  console.log(`Health check: http://localhost:${env.port}/api/health`);
-  if (!env.mongoUri) {
-    console.log('Note: MONGODB_URI not set yet (Week 1 starter mode — DB connects in Week 2).');
+async function start() {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error('[DB] Initial MongoDB connection failed:', err.message);
+    console.warn('[DB] Server will continue running so /api/health reports status clearly.');
   }
-});
 
-// Graceful shutdown
-function shutdown(signal) {
-  console.log(`\nReceived ${signal}. Closing HTTP server...`);
+  if (!env.isJwtSecretStrong()) {
+    console.warn(
+      '[SECURITY] JWT_SECRET is missing or weak in backend/.env. Set a 32+ char random secret before using Auth.'
+    );
+  }
+
+  server.listen(env.port, () => {
+    console.log(`SCMS Backend running at http://localhost:${env.port} (${env.nodeEnv})`);
+    console.log(`Health check: http://localhost:${env.port}/api/health`);
+  });
+}
+
+async function shutdown(signal) {
+  console.log(`\nReceived ${signal}. Closing server and database...`);
+  await disconnectDB();
   server.close(() => {
-    console.log('HTTP server closed.');
+    console.log('Server closed cleanly.');
     process.exit(0);
   });
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('unhandledRejection', (reason) => {
+  console.error('[UNHANDLED REJECTION]', reason?.message || reason);
+});
+
+start();
