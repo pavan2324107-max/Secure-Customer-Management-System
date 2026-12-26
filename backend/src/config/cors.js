@@ -2,7 +2,7 @@ const env = require('./env');
 
 const allowedOrigins = env.clientUrl
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
 const corsOptions = {

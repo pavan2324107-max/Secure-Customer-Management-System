@@ -3,12 +3,20 @@ const asyncHandler = require('../utils/asyncHandler');
 const authService = require('../services/authService');
 const { recordActivity } = require('../services/activityService');
 
+function getCookieOptions() {
+  const isProd = env.nodeEnv === 'production';
+  return {
+    httpOnly: true,
+    // Render frontend & backend live on separate .onrender.com subdomains (cross-site)
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
+    path: '/',
+  };
+}
+
 function setAuthCookie(res, token) {
   res.cookie('scms_token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
-    path: '/',
+    ...getCookieOptions(),
     maxAge: 24 * 60 * 60 * 1000,
   });
 }
@@ -34,7 +42,7 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  res.clearCookie('scms_token', { path: '/' });
+  res.clearCookie('scms_token', getCookieOptions());
   await recordActivity({
     actor: req.user,
     action: 'AUTH_LOGOUT',

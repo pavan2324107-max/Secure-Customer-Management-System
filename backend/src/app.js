@@ -11,6 +11,9 @@ const apiRoutes = require('./routes');
 
 const app = express();
 
+// Trust first reverse proxy (required on Render for express-rate-limit & req.ip)
+app.set('trust proxy', 1);
+
 // Disable ETags on dynamic authenticated JSON APIs
 app.set('etag', false);
 
