@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { authApi, healthApi } from '../services/crmServices';
+import { setAuthToken } from '../services/api';
 
 const AuthContext = createContext(null);
 const AUTH_CHANNEL = 'scms_auth_sync';
@@ -22,6 +23,7 @@ export function AuthProvider({ children }) {
       const res = await authApi.me();
       setUser(res.data?.data || null);
     } catch {
+      setAuthToken('');
       setUser(null);
     } finally {
       setLoading(false);
@@ -58,6 +60,9 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const res = await authApi.login(credentials);
+    if (res.data?.data?.token) {
+      setAuthToken(res.data.data.token);
+    }
     setUser(res.data?.data?.user || null);
     broadcastAuthChange();
     return res.data;
@@ -75,6 +80,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Clear local session regardless
     }
+    setAuthToken('');
     setUser(null);
     broadcastAuthChange();
   };

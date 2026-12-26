@@ -17,6 +17,7 @@ export default function CustomerDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [photoVersion, setPhotoVersion] = useState(0);
+  const [photoSrc, setPhotoSrc] = useState('');
 
   const [noteContent, setNoteContent] = useState('');
   const [followUpForm, setFollowUpForm] = useState({
@@ -48,6 +49,30 @@ export default function CustomerDetailPage() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  // Fetch protected photo via Axios so Authorization Bearer token is included
+  useEffect(() => {
+    if (!customer?.profilePhoto) {
+      setPhotoSrc('');
+      return undefined;
+    }
+    let objectUrl = '';
+    let active = true;
+    customerApi
+      .photoBlob(id)
+      .then((res) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(res.data);
+        setPhotoSrc(objectUrl);
+      })
+      .catch(() => {
+        if (active) setPhotoSrc('');
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [id, customer?.profilePhoto, photoVersion]);
 
   async function handlePhotoUpload(e) {
     const file = e.target.files?.[0];
@@ -131,12 +156,8 @@ export default function CustomerDetailPage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center' }}>
           <div>
             <div className="avatar-lg">
-              {customer.profilePhoto ? (
-                <img
-                  src={`${customerApi.photoUrl(id)}?v=${photoVersion}`}
-                  alt={customer.fullName}
-                  crossOrigin="use-credentials"
-                />
+              {photoSrc ? (
+                <img src={photoSrc} alt={customer.fullName} />
               ) : (
                 initials
               )}

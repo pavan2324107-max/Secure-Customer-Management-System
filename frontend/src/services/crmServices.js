@@ -30,6 +30,7 @@ export const customerApi = {
     });
   },
   photoUrl: (id) => `${api.defaults.baseURL}/customers/${id}/photo`,
+  photoBlob: (id) => api.get(`/customers/${id}/photo`, { responseType: 'blob' }),
   importCsv: (file, assignedTo = '') => {
     const fd = new FormData();
     fd.append('file', file);
