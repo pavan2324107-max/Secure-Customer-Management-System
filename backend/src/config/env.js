@@ -19,6 +19,11 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || 'SCMS Alerts <no-reply@scms.local>',
   },
+  brevo: {
+    apiKey: process.env.BREVO_API_KEY || '',
+    senderEmail: process.env.BREVO_SENDER_EMAIL || '',
+    senderName: process.env.BREVO_SENDER_NAME || 'SCMS Alerts',
+  },
   adminSeed: {
     name: process.env.ADMIN_NAME || 'System Admin',
     email: process.env.ADMIN_EMAIL || '',

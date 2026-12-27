@@ -4,7 +4,7 @@ const env = require('../config/env');
 
 fs.mkdirSync(env.logsDir, { recursive: true });
 
-const SENSITIVE_KEYS = /password|token|authorization|cookie|secret|smtp/i;
+const SENSITIVE_KEYS = /password|token|authorization|cookie|secret|smtp|brevo|api[-_]?key/i;
 
 function redact(value) {
   if (!value || typeof value !== 'object') return value;

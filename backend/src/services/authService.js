@@ -5,7 +5,7 @@ const env = require('../config/env');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
 const { recordActivity } = require('./activityService');
-const { sendWelcomeEmail, sendPasswordResetEmail } = require('./emailService');
+const { isEmailConfigured, sendWelcomeEmail, sendPasswordResetEmail } = require('./emailService');
 
 function signToken(user) {
   if (!env.jwtSecret) {
@@ -152,7 +152,7 @@ function hashResetToken(rawToken) {
 
 async function requestPasswordReset({ email }, ipAddress) {
   const normalizedEmail = email.toLowerCase();
-  const smtpConfigured = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
+  const smtpConfigured = isEmailConfigured();
   const user = await User.findOne({
     email: normalizedEmail,
     approvalStatus: 'approved',
