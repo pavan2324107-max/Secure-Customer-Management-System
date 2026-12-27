@@ -35,10 +35,16 @@ export default function ForgotPasswordPage() {
           If an approved account exists for <strong>{email}</strong>, a 15-minute password reset
           link has been requested.
         </p>
-        {!smtpConfigured && (
+        {!smtpConfigured ? (
           <div className="banner banner-warning" style={{ textAlign: 'left', marginTop: '1rem' }}>
             SMTP email is not configured on this server yet. Configure <code>SMTP_*</code> in{' '}
             <code>backend/.env</code>, or ask an <strong>Admin</strong> to reset your password in{' '}
+            <em>Users &amp; Roles</em>.
+          </div>
+        ) : (
+          <div className="banner banner-warning" style={{ textAlign: 'left', marginTop: '1rem' }}>
+            If no email arrives within a minute (for example, Render Free Tier blocks outbound SMTP
+            ports 465/587), ask an <strong>Admin</strong> to issue a temporary password in{' '}
             <em>Users &amp; Roles</em>.
           </div>
         )}

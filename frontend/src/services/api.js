@@ -26,7 +26,7 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 30000,
+  timeout: 55000,
 });
 
 // Send Bearer token so auth works even when browsers block third-party cookies across .onrender.com
@@ -41,7 +41,7 @@ api.interceptors.request.use((config) => {
 
 export function extractErrorMessage(err, fallback = 'Something went wrong') {
   if (err?.code === 'ECONNABORTED') {
-    return 'Request timed out — MongoDB Atlas or the server responded slowly. Please click Retry.';
+    return 'Request timed out — the server may be waking up (Render Free Tier takes ~30–50s) or MongoDB Atlas responded slowly. Please retry.';
   }
   const data = err?.response?.data;
   if (data?.error?.details?.length) {
