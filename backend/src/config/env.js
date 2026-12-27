@@ -24,6 +24,10 @@ const env = {
     senderEmail: process.env.BREVO_SENDER_EMAIL || '',
     senderName: process.env.BREVO_SENDER_NAME || 'SCMS Alerts',
   },
+  mailWebhook: {
+    url: process.env.MAIL_WEBHOOK_URL || '',
+    secret: process.env.MAIL_WEBHOOK_SECRET || '',
+  },
   adminSeed: {
     name: process.env.ADMIN_NAME || 'System Admin',
     email: process.env.ADMIN_EMAIL || '',

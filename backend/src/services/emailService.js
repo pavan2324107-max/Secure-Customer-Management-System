@@ -2,7 +2,48 @@ const env = require('../config/env');
 const { getTransporter } = require('../config/mailer');
 
 function isEmailConfigured() {
-  return Boolean(env.brevo.apiKey || (env.smtp.host && env.smtp.user && env.smtp.pass));
+  return Boolean(
+    env.mailWebhook.url || env.brevo.apiKey || (env.smtp.host && env.smtp.user && env.smtp.pass)
+  );
+}
+
+// HTTPS Google Apps Script relay (port 443) — sends from your own Gmail on Render Free Tier
+async function sendViaWebhook({ to, subject, text, html }) {
+  try {
+    const response = await fetch(env.mailWebhook.url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        secret: env.mailWebhook.secret,
+        to,
+        subject,
+        text,
+        ...(html ? { html } : {}),
+      }),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(15000),
+    });
+    const raw = await response.text().catch(() => '');
+    let parsed = null;
+    try {
+      parsed = raw ? JSON.parse(raw) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!response.ok || (parsed && parsed.ok === false)) {
+      const detail = parsed?.error || `HTTP ${response.status}`;
+      console.warn('[EMAIL] Mail webhook delivery failed:', String(detail).slice(0, 200));
+      return { sent: false, reason: 'Email delivery failed; check mail webhook settings' };
+    }
+    if (!parsed || parsed.ok !== true) {
+      console.warn('[EMAIL] Mail webhook returned unexpected response (check Web App access is Anyone)');
+      return { sent: false, reason: 'Mail webhook did not confirm delivery' };
+    }
+    return { sent: true, reason: null };
+  } catch (err) {
+    console.warn('[EMAIL] Mail webhook request failed safely:', err.message);
+    return { sent: false, reason: 'Email delivery failed; check mail webhook URL' };
+  }
 }
 
 function resolveBrevoSender() {
@@ -59,6 +100,9 @@ async function sendViaBrevo({ to, subject, text, html }) {
 
 // Safe wrapper: email failures never crash core application flows
 async function sendEmail({ to, subject, text, html }) {
+  if (env.mailWebhook.url) {
+    return sendViaWebhook({ to, subject, text, html });
+  }
   if (env.brevo.apiKey) {
     return sendViaBrevo({ to, subject, text, html });
   }
