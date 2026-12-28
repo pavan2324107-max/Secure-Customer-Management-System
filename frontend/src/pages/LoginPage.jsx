@@ -84,7 +84,7 @@ export default function LoginPage() {
       </p>
 
       <p className="muted" style={{ marginTop: '0.5rem', textAlign: 'center' }}>
-        Need access? <Link to="/register">Request an account</Link> (requires Admin approval)
+        Need access? <Link to="/register">Register an account</Link> (requires Admin approval)
       </p>
     </div>
   );

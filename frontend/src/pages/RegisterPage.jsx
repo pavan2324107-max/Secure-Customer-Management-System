@@ -47,7 +47,7 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-card">
-      <h2>Request Account</h2>
+      <h2>Register Account</h2>
       <p className="muted" style={{ marginTop: 0, marginBottom: '1.25rem' }}>
         New accounts start as <strong>Staff</strong> and require <strong>Admin approval</strong>{' '}
         before signing in.
